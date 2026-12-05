@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## MIDMAR frontend structure
+- Keep all mock data and answer-selection rules in `src/lib/mentor.ts`, with `getResult(answers)` as the replaceable asynchronous response boundary; this lets a future API integration preserve the UI contract.
+- Render the sequential mentor journey at `/` using local React state; this frontend-only experience requires no service, authentication, or durable persistence.
+- Keep brand presentation and journey components under `src/components/midmar`, and visual rules in `src/styles.css`; this preserves the supplied narrow RTL design across all screens.
+- Keep the optional external feedback destination in `src/config.ts`; do not invent a destination when none has been supplied.
