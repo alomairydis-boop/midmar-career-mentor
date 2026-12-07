@@ -8,7 +8,11 @@ import {
   emptyAnswers, getResult, toggleExperience, toggleSkill,
   type MentorResult, type Role,
 } from "@/lib/mentor";
+import { ROLES } from "@/data/roles";
 import { Brand, BrandMark } from "./brand";
+
+const ROLE_BY_ID = new Map(ROLES.map((role) => [role.id, role]));
+const rolesInField = (field: string | null | undefined) => ROLES.filter((role) => role.field === field).map((role) => role.name_ar);
 
 type Screen = "splash" | "welcome" | "skills" | "experience" | "analysis" | "result" | "plan" | "no-match" | "share";
 type Theme = "system" | "light" | "dark";
@@ -19,11 +23,7 @@ function Stripes({ top = false }: { top?: boolean }) {
 }
 
 function RoleCard({ role, index, open, onToggle }: { role: Role; index: number; open: boolean; onToggle: () => void }) {
-  const description = role.id === "graphic-designer"
-    ? "يصمم هويات الفرق وبوسترات المباريات، ويحوّل أفكار الفريق إلى محتوى بصري."
-    : role.id === "tournament-coordinator"
-      ? "ينظّم البطولة يوم الحدث: الجدول والتواصل والتنسيق مع الحكام والفرق."
-      : "يبني علاقات مع العلامات التجارية ويجهز عروض رعاية للفرق والبطولات.";
+  const description = ROLE_BY_ID.get(role.id)?.summary ?? "";
   return (
     <article className={`role-card ${open ? "is-open" : ""}`}>
       <Button variant="ghost" className="role-title-button" onClick={onToggle} aria-expanded={open} aria-controls={`role-${role.id}`}>
@@ -201,7 +201,7 @@ export function MentorJourney() {
       </>}
 
       {screen === "result" && result && <>
-        <section className="screen-content"><p className="result-eyebrow">مجالك المناسب</p><h1 className="screen-heading">الإبداع والمحتوى</h1><p className="screen-subtitle">هذي ٣ أدوار تناسبك، مرتبة من الأنسب لك.</p>
+        <section className="screen-content"><p className="result-eyebrow">مجالك المناسب</p><h1 className="screen-heading">{ROLE_BY_ID.get(result.roles[0]?.id ?? "")?.field}</h1><p className="screen-subtitle">{result.roles.length === 1 ? "هذا الدور الأنسب لك." : result.roles.length === 2 ? "هذي دورين تناسبك، مرتبة من الأنسب لك." : "هذي ٣ أدوار تناسبك، مرتبة من الأنسب لك."}</p>
           {result.roles.map((role, index) => <div key={role.id}>{index === 1 && <p className="other-roles-label">أدوار ثانية تناسبك</p>}<RoleCard role={role} index={index} open={openRole === index} onToggle={() => setOpenRole(index)} /></div>)}
         </section><footer className="journey-footer"><Button variant="action" size="journey" onClick={() => setScreen("plan")}>كيف أبدأ {selectedRole?.name_ar}؟</Button><Button variant="quiet" size="journey" onClick={restart}>ابدأ من جديد</Button></footer>
       </>}
@@ -210,7 +210,7 @@ export function MentorJourney() {
         <section className="screen-content"><p className="result-eyebrow">دورك الأنسب</p><h1 className="screen-heading plan-title">{selectedRole.name_ar}</h1>
           <div className="first-step"><strong className="text-highlight">أول خطوة لك</strong><p>ابدأ مشروعك الصغير هذا الأسبوع، وشاركه في أول مكان من القائمة تحت.</p></div>
           <h2 className="section-title"><span className="number-label">١</span>مشروعك العملي</h2>
-          {selectedRole.plan.map((project) => <div className="plan-project" key={project.title}><h3>{project.title}</h3><ol className="plan-tasks"><li><span className="number-label">١</span>{project.detail}</li><li><span className="number-label">٢</span>{selectedRole.id === "graphic-designer" ? "اختر هوية بصرية، وجهز التصاميم في فيقما." : "اكتب خطة واضحة: الجدول، توزيع الأدوار والتواصل."}</li><li><span className="number-label">٣</span>{selectedRole.id === "graphic-designer" ? "شارك البوسترات مع الفريق، واطلب ملاحظاتهم." : "طبّق الخطة مع فريق صغير أو افتراضي، ووثّق وش صار."}</li></ol><p className="plan-deliverable"><strong>وش يطلع في يدك:</strong> مشروع عملي تضيفه لأعمالك وتشارك فيه اللي تعرف تسويه. <span className="text-highlight">المدة: {project.time}</span></p></div>)}
+          {selectedRole.plan.map((project) => <div className="plan-project" key={project.title}><h3>{project.title}</h3><ol className="plan-tasks"><li><span className="number-label">١</span>{project.detail}</li></ol><p className="plan-deliverable"><strong>وش يطلع في يدك:</strong> مشروع عملي تضيفه لأعمالك وتشارك فيه اللي تعرف تسويه. <span className="text-highlight">المدة: {project.time}</span></p></div>)}
           <h2 className="section-title"><span className="number-label">٢</span>وين تلقى أهل هذا الدور</h2>
           <div className="place-item"><h3>مجتمعات الإيسبورت على لينكدإن</h3><p>تابع صناع الفرق السعودية، وشارك شغلك عشان يشوفونك.</p></div>
           <div className="place-item"><h3>الفعاليات والبطولات المحلية في جدة</h3><p>احضر كمتطوع في التنظيم، وتعرّف على فرق العمل.</p></div>
@@ -220,7 +220,7 @@ export function MentorJourney() {
       </>}
 
       {screen === "no-match" && <>
-        <section className="screen-content"><div className="no-match-icon"><Info size={23} /></div><h1 className="screen-heading no-match-heading">ما عندي معلومات كافية عن هذا الدور</h1><p className="screen-subtitle">ما عندي عنه معلومات موثوقة، فما راح أخمّن لك.</p><p className="other-roles-label">أقرب مجال أقدر أساعدك فيه بثقة</p><div className="closest-field"><h2>{result?.closest_field}</h2><p>تصميم هويات الفرق وصناعة المحتوى. هذا المجال فيه أدوار قريبة من اهتماماتك بالإيسبورت.</p></div></section>
+        <section className="screen-content"><div className="no-match-icon"><Info size={23} /></div><h1 className="screen-heading no-match-heading">ما عندي معلومات كافية عن هذا الدور</h1><p className="screen-subtitle">ما عندي عنه معلومات موثوقة، فما راح أخمّن لك.</p><p className="other-roles-label">أقرب مجال أقدر أساعدك فيه بثقة</p><div className="closest-field"><h2>{result?.closest_field}</h2><p>{rolesInField(result?.closest_field).length ? `فيه أدوار مثل ${rolesInField(result?.closest_field).slice(0, 2).join(" و")}. هذا المجال فيه أدوار قريبة من اهتماماتك بالإيسبورت.` : "عدّل إجاباتك أو اكتب قصة أوضح عشان نقدر نطابقك مع دور."}</p></div></section>
         <footer className="journey-footer"><Button variant="action" size="journey" onClick={() => { setResult(null); setScreen("skills"); }}>اعرض أقرب مجال</Button><Button variant="quiet" size="journey" onClick={() => setScreen("skills")}>عدّل إجاباتك</Button></footer>
       </>}
 

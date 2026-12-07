@@ -12,6 +12,22 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+ * Thmanyah fonts, bundled by Vite from src/assets/fonts (never /public).
+ * Only the weights the design resolves to are declared:
+ *   Sans (body, buttons, labels): 400, 500, 700 (600/650/strong round to 700)
+ *   Serif Display (headings):     400, 500, 700, 900 (750/800 headings round to 900)
+ *   Serif Text (story, why, plan text): 400
+ */
+@font-face { font-family: "Thmanyah Sans"; src: url("./assets/fonts/thmanyahsans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Sans"; src: url("./assets/fonts/thmanyahsans-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Sans"; src: url("./assets/fonts/thmanyahsans-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Display"; src: url("./assets/fonts/thmanyahserifdisplay-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Display"; src: url("./assets/fonts/thmanyahserifdisplay-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Display"; src: url("./assets/fonts/thmanyahserifdisplay-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Display"; src: url("./assets/fonts/thmanyahserifdisplay-Black.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Text"; src: url("./assets/fonts/thmanyahseriftext-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+
+/*
  * Design system definition.
  *
  * The design lives in this file: oklch color tokens on the shadcn variables
